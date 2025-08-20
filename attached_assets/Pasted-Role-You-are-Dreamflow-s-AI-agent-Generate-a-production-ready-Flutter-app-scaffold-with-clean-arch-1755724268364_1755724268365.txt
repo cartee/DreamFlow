@@ -1,0 +1,112 @@
+Role: You are Dreamflow’s AI agent. Generate a production‑ready Flutter app scaffold with clean architecture.
+
+App name: Crew Gear
+
+Purpose: Field app for a landscaping company. Crews can check tool/equipment availability, reserve items for a time window, report issues, and request on‑site service (fuel, oil, attachments).
+
+Tech choices (if supported):
+	•	State: Riverpod or Bloc (choose one and be consistent).
+	•	Routing: GoRouter.
+	•	Backend: Option A: Supabase (auth + Postgres + RLS). Option B: Firebase (Auth + Firestore + Storage). Start with Option A (Supabase); isolate data layer so backend can be swapped later.
+	•	Storage for photos: bucket/Storage.
+	•	Dates: UTC in DB; localize in UI.
+
+Navigation & shell:
+	•	Bottom navigation with 4 tabs: Home, Equipment, Reservations, Requests.
+	•	Left drawer: Profile, Crew switcher (if user is on multiple crews), Notifications, Settings, Help.
+	•	Right drawer: Quick actions: Scan QR (to open equipment item), New Reservation, Report Issue, Request Service.
+	•	Also include a global Floating Action Button (FAB) that opens a sheet with the same quick actions.
+
+Authentication & roles:
+	•	Email/password + magic link; anonymous disabled.
+	•	Roles: CrewMember, CrewLead, ShopTech, Admin.
+	•	Role‑based UI:
+	•	CrewMember: can view/reserve equipment, report issues, request service.
+	•	CrewLead: same as CrewMember + approve/override reservations for their crew.
+	•	ShopTech: view issues/requests queue, change equipment status, log service.
+	•	Admin: full access, manage users, equipment catalog, and crews.
+
+Core screens (wire and implement basics):
+	1.	Home (dashboard):
+	•	Next reservation(s) for the user; items due back soon; equipment with active issues in the user’s crew; quick actions.
+	2.	Equipment (browse & detail):
+	•	Filters: Category, Status (Available, Reserved, Out‑of‑Service, In‑Service), Location/Yard.
+	•	Detail: photos, specs, live availability calendar, current holder, next reservations, status chips, actions: Reserve, Report Issue, Request Service.
+	3.	Reservations:
+	•	Calendar + list of mine & my crew’s; create/edit/cancel (respect rules below).
+	•	Conflict detector & suggestions (nearest available time or similar item).
+	4.	Requests (Issues & Service):
+	•	Tabs: Issues | Service.
+	•	Create forms with photo upload, priority, location (GPS), notes.
+	•	ShopTech view with assign/claim, status transitions, service log entry.
+	5.	Admin area (protected):
+	•	Manage Equipment, Categories, Locations, Users, Crews; view audit log and metrics.
+
+Business rules:
+	•	A reservation must not overlap another approved reservation for the same equipment item.
+	•	Minimum reservation duration: 30 minutes; maximum: 14 days (admin‑configurable).
+	•	Equipment statuses: Available, Reserved, Checked‑Out, In‑Service, Out‑of‑Service.
+	•	When user taps “Start Use,” status moves to Checked‑Out; upon return, back to Available (or Out‑of‑Service if issue flagged).
+	•	CrewLead can override conflicts within their crew (record override reason in audit log).
+	•	Issue reporting can optionally mark equipment Out‑of‑Service immediately.
+	•	Service request creates a work order for ShopTech with SLA target (config).
+
+Data model (Supabase, snake_case):
+	•	users (id, email, name, phone, role enum, crew_id nullable, created_at)
+	•	crews (id, name)
+	•	equipment_categories (id, name)
+	•	locations (id, name, address, lat, lng)
+	•	equipment (id, tag, qr_code, name, category_id fk, location_id fk, status enum, specs jsonb, photo_urls text[], created_at)
+	•	reservations (id, equipment_id fk, user_id fk, crew_id fk, starts_at timestamptz, ends_at timestamptz, status enum: pending|approved|rejected|active|completed|canceled, override_reason text nullable, created_at)
+	•	issues (id, equipment_id fk, reporter_id fk, description text, severity enum: low|med|high, photo_urls text[], mark_out_of_service bool, status enum: open|in_progress|resolved, created_at, resolved_at)
+	•	service_requests (id, equipment_id fk, requester_id fk, type enum: fuel|oil|attachment|other, description text, location_id fk nullable, lat numeric nullable, lng numeric nullable, photo_urls text[], status enum: open|assigned|in_progress|done, assigned_to fk users nullable, created_at, done_at)
+	•	service_logs (id, equipment_id fk, tech_id fk, notes text, actions jsonb, created_at)
+	•	audit_log (id, actor_id fk, action text, entity text, entity_id uuid, metadata jsonb, created_at)
+
+RLS (outline only):
+	•	CrewMembers can read equipment and create reservations/issues/requests.
+	•	CrewLead can write reservations for members of their crew and approve/override.
+	•	ShopTech can write service_requests/issues status and service_logs.
+	•	Admin bypass.
+(Implement minimal RLS; generate SQL templates and apply in a setup script.)
+
+UX details:
+	•	Bottom nav persistent; drawers available from all tabs.
+	•	Use responsive layout; large tap targets; offline‑first for creating drafts when connectivity is poor (queue to sync).
+	•	Empty states with calls to action.
+	•	Accessibility: proper semantics, scalable fonts.
+	•	Error handling: human‑readable messages + retry.
+	•	Date/time pickers with quick presets (Today PM, Tomorrow AM, Next Week).
+
+Key workflows to implement end‑to‑end:
+	•	Reserve equipment: select item → pick time window → conflict check → create pending → auto‑approve if no conflict, else require CrewLead.
+	•	Start/End use: moves status and writes to audit_log.
+	•	Report issue: from equipment detail or QR scan → optional mark out of service → notifies ShopTech.
+	•	Request service on‑site: capture GPS, photos, type; ShopTech can claim/complete and logs to service_logs.
+
+Integrations & utilities:
+	•	QR scanner to open equipment detail by qr_code.
+	•	Push notifications:
+	•	Reservation starting soon; overdue return; issue resolved; request assigned/completed.
+	•	Photo capture & upload with compression.
+	•	Settings: time zone, units, notification toggles.
+
+Scaffolding tasks:
+	1.	Generate schema & Supabase SQL (tables, enums, minimal RLS).
+	2.	Seed script with 5 categories, 20 equipment items, 2 crews, 6 users across roles, sample reservations/issues/requests.
+	3.	Build UI shells for all screens + nav/drawers + FAB quick actions.
+	4.	Implement data layer (repos/services) with clear interfaces for easy backend swap.
+	5.	Implement the four core workflows and optimistic UI for create/update.
+	6.	Add unit tests for reservation conflict logic and status transitions.
+	7.	Create an “App Checklist” page listing what’s implemented vs. TODO.
+
+Deliverables:
+	•	Running app in preview with the flows above.
+	•	Well‑structured project with feature folders, data/domain/presentation separation.
+	•	1‑click code export enabled.
+	•	README with: setup (Supabase), env vars, running locally, and switching to Firebase.
+
+Stretch (optional if credits allow):
+	•	Calendar heatmap on Equipment detail for historical utilization.
+	•	CSV export for Admin.
+	•	Simple analytics: reservations/week, top used equipment, average downtime.
