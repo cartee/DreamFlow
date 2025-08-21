@@ -1,4 +1,4 @@
-import type { Express } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
@@ -9,12 +9,12 @@ import {
   insertAuditLogSchema
 } from "@shared/schema";
 
-interface AuthenticatedRequest extends Express.Request {
+interface AuthenticatedRequest extends Request {
   user?: any;
 }
 
 // Simple middleware to simulate authentication
-const authenticate = (req: AuthenticatedRequest, res: Express.Response, next: Express.NextFunction) => {
+const authenticate = (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   // In production, this would validate JWT token
   const userId = req.headers['x-user-id'] as string;
   if (!userId) {
@@ -57,18 +57,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
   };
 
   // Auth routes
-  app.post('/api/auth/login', async (req, res) => {
+  app.post('/api/auth/login', async (req: Request, res: Response) => {
     try {
       const { email } = req.body;
+      console.log('Login attempt for email:', email);
+      
       const user = await storage.getUserByEmail(email);
+      console.log('User found:', user);
       
       if (!user) {
+        console.log('User not found for email:', email);
         return res.status(401).json({ error: 'User not found' });
       }
 
       // In production, validate password and create JWT token
+      console.log('Login successful for user:', user.id);
       res.json({ user, token: `mock-token-${user.id}` });
     } catch (error) {
+      console.error('Login error:', error);
       res.status(500).json({ error: 'Login failed' });
     }
   });
