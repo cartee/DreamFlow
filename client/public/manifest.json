@@ -1,0 +1,92 @@
+{
+  "name": "Crew Gear - Equipment Management",
+  "short_name": "Crew Gear",
+  "description": "Field equipment management system for landscaping crews",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#2E7D32",
+  "theme_color": "#2E7D32",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "en-US",
+  "categories": ["productivity", "business"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3csvg width='192' height='192' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='%232E7D32'/%3e%3cpath d='M48 96L96 48L144 96L96 144Z' fill='white'/%3e%3c/svg%3e",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "data:image/svg+xml,%3csvg width='512' height='512' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='%232E7D32'/%3e%3cpath d='M128 256L256 128L384 256L256 384Z' fill='white'/%3e%3c/svg%3e",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "data:image/svg+xml,%3csvg width='72' height='72' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='%232E7D32'/%3e%3cpath d='M18 36L36 18L54 36L36 54Z' fill='white'/%3e%3c/svg%3e",
+      "sizes": "72x72",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml,%3csvg width='96' height='96' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='%232E7D32'/%3e%3cpath d='M24 48L48 24L72 48L48 72Z' fill='white'/%3e%3c/svg%3e",
+      "sizes": "96x96",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml,%3csvg width='128' height='128' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='%232E7D32'/%3e%3cpath d='M32 64L64 32L96 64L64 96Z' fill='white'/%3e%3c/svg%3e",
+      "sizes": "128x128",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml,%3csvg width='144' height='144' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='%232E7D32'/%3e%3cpath d='M36 72L72 36L108 72L72 108Z' fill='white'/%3e%3c/svg%3e",
+      "sizes": "144x144",
+      "type": "image/svg+xml"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Scan QR Code",
+      "short_name": "Scan QR",
+      "description": "Quick equipment lookup with QR scanner",
+      "url": "/?action=qr-scan",
+      "icons": [
+        {
+          "src": "data:image/svg+xml,%3csvg width='96' height='96' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='%232E7D32'/%3e%3cpath d='M20 20h16v16H20zM60 20h16v16H60zM20 60h16v16H20z' fill='white'/%3e%3c/svg%3e",
+          "sizes": "96x96",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "New Reservation",
+      "short_name": "Reserve",
+      "description": "Create new equipment reservation",
+      "url": "/?action=reserve",
+      "icons": [
+        {
+          "src": "data:image/svg+xml,%3csvg width='96' height='96' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='%23FF6F00'/%3e%3cpath d='M48 24L72 48L48 72L24 48Z' fill='white'/%3e%3c/svg%3e",
+          "sizes": "96x96",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Report Issue",
+      "short_name": "Report",
+      "description": "Report equipment problem",
+      "url": "/?action=report-issue",
+      "icons": [
+        {
+          "src": "data:image/svg+xml,%3csvg width='96' height='96' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='%23f44336'/%3e%3cpath d='M48 20L60 44H36L48 20zM36 52h24v12H36z' fill='white'/%3e%3c/svg%3e",
+          "sizes": "96x96",
+          "type": "image/svg+xml"
+        }
+      ]
+    }
+  ],
+  "prefer_related_applications": false,
+  "edge_side_panel": {
+    "preferred_width": 400
+  }
+}
